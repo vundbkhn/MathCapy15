@@ -778,9 +778,13 @@
         <div><div style="font-weight:800">Giọng đọc tiếng Việt</div><div style="font-size:0.8rem;color:var(--muted)">Đọc câu hỏi và khen ngợi bé bằng giọng nói</div></div>
         <button class="switch on" id="swVoice" aria-label="Bật tắt giọng đọc"></button>
       </div>
+      <div class="set-row">
+        <div><div style="font-weight:800">Tự chuyển câu</div><div style="font-size:0.8rem;color:var(--muted)">Sang câu tiếp theo sau 1–2 giây</div></div>
+        <button class="switch" id="swAuto" aria-label="Bật tắt tự chuyển câu"></button>
+      </div>
       <div class="pwa-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-          <span id="appVerLabel" style="font-weight:800;color:#1E5CA0">Phiên bản: v4.5.1</span>
+          <span id="appVerLabel" style="font-weight:800;color:#1E5CA0">Phiên bản: v1.0.0</span>
           <span id="pwaStatus" style="font-size:0.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:#D8F5E5;color:#207A49">Sẵn sàng Offline</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -802,7 +806,7 @@
 <script>
 (() => {
   'use strict';
-  const APP_VERSION = '4.5.1';
+  const APP_VERSION = '1.0.0';
   document.addEventListener('contextmenu', e => { if (!e.target.closest('input, textarea')) e.preventDefault(); });
 
   const STORE_KEY = 'toan_vui_capy_v450';
@@ -846,7 +850,7 @@
     streak: 0,
     bestSprint: 0,
     wrongList: [],
-    settings: { font: 'md', sound: true, voice: true }
+    settings: { font: 'md', sound: true, voice: true, autoNext: false }
   };
   let state = JSON.parse(JSON.stringify(defaultState));
   try {
@@ -2605,7 +2609,19 @@
     showView('viewQuiz');
     renderQuestion();
   }
+  let autoTimer = null;
+  function scheduleNext(ms) {
+    clearTimeout(autoTimer);
+    const run = quiz, idx = quiz.idx;
+    autoTimer = setTimeout(() => {
+      if (!state.settings.autoNext || quiz !== run || quiz.idx !== idx || !quiz.answered) return;
+      if (!$('viewQuiz').classList.contains('active')) return;
+      if (document.querySelector('.overlay.open')) return scheduleNext(ms); // đang mở cửa sổ thì chờ
+      $('btnNext').click();
+    }, ms);
+  }
   function renderQuestion() {
+    clearTimeout(autoTimer);
     stopSpeak();
     const q = quiz.qs[quiz.idx];
     quiz.answered = false;
@@ -2666,6 +2682,7 @@
     saveState();
     $('btnNext').textContent = quiz.idx < quiz.qs.length - 1 ? 'Câu tiếp theo →' : 'Xem kết quả →';
     $('btnNext').classList.add('show');
+    if (state.settings.autoNext) scheduleNext(ok ? 1200 : 2000);
   }
   function finishQuiz() {
     stopSpeak();
@@ -2959,14 +2976,23 @@ self.addEventListener('fetch', e => {
     document.querySelectorAll('#segFont button').forEach(b => b.classList.toggle('active', b.dataset.font === state.settings.font));
     $('swSound').classList.toggle('on', state.settings.sound);
     $('swVoice').classList.toggle('on', state.settings.voice);
+    $('swAuto').classList.toggle('on', !!state.settings.autoNext);
     $('pwaStatus').textContent = navigator.onLine ? 'Online & Sẵn sàng Offline' : 'Đang chạy Offline';
     openModal('modalSettings');
   });
   $('swSound').addEventListener('click', () => { state.settings.sound = !state.settings.sound; saveState(); renderSoundBtn(); $('swSound').classList.toggle('on', state.settings.sound); });
+  $('swAuto').addEventListener('click', () => {
+    state.settings.autoNext = !state.settings.autoNext;
+    saveState();
+    $('swAuto').classList.toggle('on', state.settings.autoNext);
+    clearTimeout(autoTimer);
+    if (state.settings.autoNext && quiz && quiz.answered) scheduleNext(1500);
+  });
   $('swVoice').addEventListener('click', () => {
     state.settings.voice = !state.settings.voice;
     saveState();
     $('swVoice').classList.toggle('on', state.settings.voice);
+    $('swAuto').classList.toggle('on', !!state.settings.autoNext);
     if (!state.settings.voice) stopSpeak();
   });
   $('btnCheckUpd').addEventListener('click', async () => {
@@ -3047,6 +3073,7 @@ self.addEventListener('fetch', e => {
   });
   $('btnNext').addEventListener('click', () => {
     if (!quiz) return;
+    clearTimeout(autoTimer);
     stopSpeak();
     if (quiz.idx < quiz.qs.length - 1) { quiz.idx++; renderQuestion(); }
     else finishQuiz();
