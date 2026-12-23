@@ -784,18 +784,10 @@
       </div>
       <div class="pwa-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-          <span id="appVerLabel" style="font-weight:800;color:#1E5CA0">Phiên bản: v1.2.0</span>
+          <span id="appVerLabel" style="font-weight:800;color:#1E5CA0">Phiên bản: v1.2.2</span>
           <span id="pwaStatus" style="font-size:0.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:#D8F5E5;color:#207A49">Sẵn sàng Offline</span>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-pri" style="flex:1;min-height:40px;font-size:0.86rem" id="btnCheckUpd">Kiểm tra bản mới</button>
-          <button class="btn-sec" style="flex:1;min-height:40px;font-size:0.86rem" id="btnDlIcons">Tải icon PNG</button>
-        </div>
-        <button class="btn-sec" style="width:100%;min-height:40px;font-size:0.84rem" id="btnDlPwa">Tải manifest.webmanifest, sw.js & version.json</button>
-      </div>
-      <div class="set-row">
-        <div><div style="font-weight:800;color:#B54229">Đặt lại tiến độ học</div><div style="font-size:0.8rem;color:var(--muted)">Xóa toàn bộ sao và câu sai đã lưu</div></div>
-        <button class="btn-sec" style="min-height:38px;color:#B54229;background:#FFE6E6;border-color:#F1A3A3" id="btnReset">Đặt lại</button>
+        <button class="btn-pri" style="width:100%;min-height:44px;font-size:0.9rem" id="btnCheckUpd">Kiểm tra bản mới</button>
       </div>
     </div>
   </div>
@@ -806,7 +798,7 @@
 <script>
 (() => {
   'use strict';
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.2.2';
   document.addEventListener('contextmenu', e => { if (!e.target.closest('input, textarea')) e.preventDefault(); });
 
   const STORE_KEY = 'toan_vui_capy_v450';
@@ -1123,17 +1115,17 @@
     <text x="248" y="88" font-size="12.5" font-weight="800" fill="#226EC0">${c} cm</text>
   </svg>`;
   const diagThermometer = (t) => {
-    const pct = Math.max(0.08, Math.min(0.95, t / 50));
-    const h = Math.round(pct * 92);
+    const y = v => 122 - 1.8 * v; // cùng một thang cho vạch chia và cột đỏ
+    let ticks = '';
+    for (let v = 5; v <= 50; v += 5) {
+      const big = v % 10 === 0;
+      ticks += `<line x1="164" y1="${y(v)}" x2="${big ? 176 : 171}" y2="${y(v)}" stroke="#7D6657" stroke-width="${big ? 2 : 1.3}"/>`;
+      if (big) ticks += `<text x="182" y="${y(v) + 4}" font-size="11" font-weight="800" fill="#7D6657">${v}°</text>`;
+    }
     return `<svg viewBox="0 0 320 156">
       <rect x="136" y="14" width="24" height="106" rx="12" fill="#FFFDFB" stroke="#4A3122" stroke-width="2.6"/>
-      <rect x="142" y="${114 - h}" width="12" height="${h + 6}" rx="6" fill="#FF5E4D"/>
-      <circle cx="148" cy="126" r="18" fill="#FF5E4D" stroke="#4A3122" stroke-width="2.6"/>
-      <line x1="164" y1="104" x2="174" y2="104" stroke="#7D6657" stroke-width="2"/><text x="180" y="108" font-size="11" font-weight="800" fill="#7D6657">10°</text>
-      <line x1="164" y1="68" x2="174" y2="68" stroke="#7D6657" stroke-width="2"/><text x="180" y="72" font-size="11" font-weight="800" fill="#7D6657">30°</text>
-      <line x1="164" y1="32" x2="174" y2="32" stroke="#7D6657" stroke-width="2"/><text x="180" y="36" font-size="11" font-weight="800" fill="#7D6657">50°</text>
-      <line x1="126" y1="${114 - h}" x2="136" y2="${114 - h}" stroke="#C43D3D" stroke-width="2.8"/>
-      <text x="90" y="${118 - h}" font-size="14" font-weight="900" fill="#C43D3D">${t}°C</text>
+      <rect x="142" y="${y(t)}" width="12" height="${120 - y(t)}" fill="#FF5E4D"/>
+      <circle cx="148" cy="126" r="18" fill="#FF5E4D" stroke="#4A3122" stroke-width="2.6"/>${ticks}
     </svg>`;
   };
   const diagBalance = (lTxt, rTxt) => `<svg viewBox="0 0 320 148">
@@ -1682,11 +1674,12 @@
     return lenQ(`d4|${q}`, q, diagCard(q, `1 ${big} = ${k} ${small}`), ans, [...new Set(opts)], `Nhớ: 1 ${big} = ${k} ${small}.`);
   };
   // Bài 5: ước lượng
-  const EST = [['Cái bút chì', 15, 'cm'], ['Cục tẩy', 4, 'cm'], ['Quyển vở', 24, 'cm'], ['Gang tay của em', 12, 'cm'], ['Con kiến', 5, 'mm'], ['Hạt gạo', 7, 'mm'], ['Bề dày đồng xu', 2, 'mm'], ['Chiều cao cửa ra vào', 2, 'm'], ['Chiều dài lớp học', 8, 'm'], ['Chiều cao cột cờ', 10, 'm'], ['Chiều dài xe ô tô con', 4, 'm'], ['Đường từ Hà Nội đến Hải Phòng', 120, 'km'], ['Quãng đường đi ô tô trong 1 giờ', 50, 'km'], ['Chiều dài cái thìa', 15, 'cm'], ['Chiều cao cái cốc', 10, 'cm'], ['Chiều dài bàn chải đánh răng', 18, 'cm'], ['Chiều cao bàn học', 6, 'dm'], ['Sải tay của em', 11, 'dm'], ['Chiều cao của em', 12, 'dm'], ['Chiều dài sân bóng đá', 100, 'm'], ['Chiều dài con muỗi', 6, 'mm'], ['Chiều rộng ngón tay út', 1, 'cm']];
+  const EST = [['Cái bút chì', 15, 'cm'], ['Cục tẩy', 4, 'cm'], ['Quyển vở', 24, 'cm'], ['Gang tay của em', 12, 'cm'], ['Con kiến', 5, 'mm'], ['Hạt gạo', 7, 'mm'], ['Bề dày đồng xu', 2, 'mm'], ['Chiều cao cửa ra vào', 2, 'm'], ['Chiều dài lớp học', 8, 'm'], ['Chiều cao cột cờ', 10, 'm'], ['Chiều dài xe ô tô con', 4, 'm'], ['Đường đi từ Hà Nội đến Hải Phòng', 120, 'km'], ['Quãng đường đi ô tô trong 1 giờ', 50, 'km'], ['Chiều dài cái thìa', 15, 'cm'], ['Chiều cao cái cốc', 10, 'cm'], ['Chiều dài bàn chải đánh răng', 18, 'cm'], ['Chiều cao bàn học', 6, 'dm'], ['Sải tay của em', 11, 'dm'], ['Chiều cao của em', 12, 'dm'], ['Chiều dài sân bóng đá', 100, 'm'], ['Chiều dài con muỗi', 6, 'mm'], ['Chiều rộng ngón tay út', 1, 'cm']];
   const estimate = () => {
     const [name, n, u] = pick(EST), order = ['mm', 'cm', 'dm', 'm', 'km'], i = order.indexOf(u);
     const far = order.filter((x, j) => j !== i && !(u === 'cm' && x === 'dm' && n < 5));
-    return lenQ(`d5|${name}`, `${name} dài khoảng bao nhiêu?`, diagCard(`? ${n}`, 'Chọn số đo hợp lí'), `${n} ${u}`, [`${n} ${u}`, ...shuffle(far).slice(0, 3).map(x => `${n} ${x}`)], 'Hình dung vật thật, rồi so với thước kẻ (20 cm) hoặc sải tay.');
+    const how = /^Chiều cao/.test(name) ? 'cao ' : /^Chiều rộng/.test(name) ? 'rộng ' : /^Bề dày/.test(name) ? 'dày ' : /^(Chiều dài|Sải tay)/.test(name) ? '' : 'dài ';
+    return lenQ(`d5|${name}`, `${name} ${how}khoảng bao nhiêu?`, diagCard(`? ${n}`, 'Chọn số đo hợp lí'), `${n} ${u}`, [`${n} ${u}`, ...shuffle(far).slice(0, 3).map(x => `${n} ${x}`)], 'Hình dung vật thật, rồi so với thước kẻ (20 cm) hoặc sải tay.');
   };
 
   /* ---------- Danh sách bài học & bộ sinh 20 câu không trùng ---------- */
@@ -2095,7 +2088,7 @@
     { f: '#F25C8A', t: '#F8A0BC', s: '#C73F6B' }, { f: '#9564EC', t: '#BFA0F5', s: '#7243C7' }, { f: '#FFC21A', t: '#FFDB70', s: '#D9A000' }
   ];
   /* [rộng, cao, sâu] tính theo cạnh s: cube = lập phương; flat = nằm dài; tall = đứng cao; deep = sâu (mặt trước vuông) */
-  const SOLID_DIM = { cube: [1, 1, 1], flat: [1.8, 0.9, 0.9], tall: [0.9, 1.8, 0.9], deep: [1, 1, 1.8] };
+  const SOLID_DIM = { cube: [1, 1, 1], flat: [1.8, 0.9, 0.9], tall: [0.9, 1.8, 0.9], deep: [1, 0.65, 2] };
 
   /* Vẽ khối 3D theo phép chiếu xiên: 3 mặt (trước, trên, bên phải), cạnh thẳng, góc vuông không bo cong */
   const solid3D = (cx, cy, s, dim, col, deco) => {
@@ -2425,7 +2418,7 @@
         return { q: `${a} + ${b} × ${c} = ?`, svg: diagCard(`${a} + ${b} × ${c}`), ans: String(ans), opts: buildOptions(ans, [(a + b) * c, ans + b, Math.max(0, ans - c)], true), hint: 'Thực hiện phép nhân trước, phép cộng sau.' };
       }
       const ans = (rand(4, 12) + rand(2, 8));
-      const x = rand(3, 9), y = ans - x;
+      const x = rand(3, Math.min(9, ans - 1)), y = ans - x;
       return { q: `(${x} + ${y}) × ${c} = ?`, svg: diagCard(`(${x} + ${y}) × ${c}`), ans: String(ans * c), opts: buildOptions(ans * c, [x + y * c, ans + c, ans * c + c], true), hint: 'Tính trong ngoặc trước rồi mới nhân.' };
     }
     if (qKey === 'g3_roman') {
@@ -2505,7 +2498,7 @@
     }
     if (qKey === 'g4_para') {
       const a = rand(6, 14), h = rand(4, 9);
-      return { q: `Diện tích hình bình hành (đáy ${a} cm, cao ${h} cm):`, svg: diagPara(a, h), ans: `${a * h} cm²`, opts: buildOptions(`${a * h} cm²`, [`${(a + h) * 2} cm²`, `${a * h / 2} cm²`, `${a * h + a} cm²`]), hint: 'Diện tích hình bình hành S = đáy × chiều cao.' };
+      return { q: `Diện tích hình bình hành (đáy ${a} cm, cao ${h} cm):`, svg: diagPara(a, h), ans: `${a * h} cm²`, opts: buildOptions(`${a * h} cm²`, [`${(a + h) * 2} cm²`, `${String(a * h / 2).replace('.', ',')} cm²`, `${a * h + a} cm²`]), hint: 'Diện tích hình bình hành S = đáy × chiều cao.' };
     }
     if (qKey === 'g4_avg') {
       const m = rand(12, 26);
@@ -3130,57 +3123,6 @@ self.addEventListener('fetch', e => {
       const d = await r.json();
       showToast(d.version && d.version !== APP_VERSION ? `Đã có bản mới v${d.version}! Hãy tải lại trang.` : `Đang là bản mới nhất v${APP_VERSION}`);
     } catch (e) { showToast(`Đang offline • Bản hiện tại v${APP_VERSION}`); }
-  });
-  $('btnDlIcons').addEventListener('click', async () => {
-    for (let i = 0; i < [180, 192, 512].length; i++) {
-      const sz = [180, 192, 512][i];
-      const url = await generatePngAsync(sz);
-      if (url) {
-        const a = document.createElement('a');
-        a.href = url; a.download = `icon-${sz}.png`;
-        document.body.appendChild(a); a.click(); a.remove();
-      }
-      await new Promise(r => setTimeout(r, 180));
-    }
-    showToast('Đã tải icon-180, 192, 512 PNG gốc!');
-  });
-  $('btnDlPwa').addEventListener('click', () => {
-    const manifestObj = {
-      name: 'Toán Vui Capy',
-      short_name: 'Toán Capy',
-      description: 'Học Toán vui bằng hình ảnh cho học sinh tiểu học KNTT lớp 1-5',
-      start_url: './',
-      scope: './',
-      display: 'standalone',
-      background_color: '#FFF8EE',
-      theme_color: '#FFF8EE',
-      icons: [
-        { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-        { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-      ]
-    };
-    downloadFile('manifest.webmanifest', JSON.stringify(manifestObj, null, 2), 'application/json');
-    setTimeout(() => downloadFile('version.json', JSON.stringify({ version: APP_VERSION, updated: '2026-12-22' }, null, 2), 'application/json'), 180);
-    setTimeout(() => downloadFile('sw.js', buildSwSource(), 'text/javascript'), 360);
-    showToast('Đã tải bộ file PWA (sw.js có xóa cache cũ)!');
-  });
-  let resetArmed = false;
-  $('btnReset').addEventListener('click', () => {
-    if (!resetArmed) {
-      resetArmed = true;
-      $('btnReset').textContent = 'Nhấn lần nữa để xóa';
-      setTimeout(() => { resetArmed = false; $('btnReset').textContent = 'Đặt lại'; }, 3200);
-      return;
-    }
-    resetArmed = false;
-    $('btnReset').textContent = 'Đặt lại';
-    state = JSON.parse(JSON.stringify(defaultState));
-    try { LEGACY_KEYS.forEach(k => localStorage.removeItem(k)); } catch (e) {}
-    saveState();
-    document.documentElement.classList.remove('font-lg');
-    closeModal('modalSettings');
-    renderHome();
-    showToast('Đã đặt lại toàn bộ tiến độ');
   });
   $('btnQuizBack').addEventListener('click', () => {
     stopSpeak(); sfxTap();
