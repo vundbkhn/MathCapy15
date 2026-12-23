@@ -1,4 +1,4 @@
-const CACHE = 'capy-v1.2.2';
+const CACHE = 'capy-v1.2.3';
 const PRECACHE = ['./', './index.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

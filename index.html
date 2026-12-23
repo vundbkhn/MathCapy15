@@ -784,7 +784,7 @@
       </div>
       <div class="pwa-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-          <span id="appVerLabel" style="font-weight:800;color:#1E5CA0">Phiên bản: v1.2.2</span>
+          <span id="appVerLabel" style="font-weight:800;color:#1E5CA0">Phiên bản: v1.2.3</span>
           <span id="pwaStatus" style="font-size:0.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:#D8F5E5;color:#207A49">Sẵn sàng Offline</span>
         </div>
         <button class="btn-pri" style="width:100%;min-height:44px;font-size:0.9rem" id="btnCheckUpd">Kiểm tra bản mới</button>
@@ -798,7 +798,7 @@
 <script>
 (() => {
   'use strict';
-  const APP_VERSION = '1.2.2';
+  const APP_VERSION = '1.2.3';
   document.addEventListener('contextmenu', e => { if (!e.target.closest('input, textarea')) e.preventDefault(); });
 
   const STORE_KEY = 'toan_vui_capy_v450';
@@ -1102,18 +1102,6 @@
     return `<svg viewBox="0 0 320 172">${out}<text x="160" y="164" text-anchor="middle" font-size="14" font-weight="900" fill="#226EC0">${p}/100 = ${p}%</text></svg>`;
   };
 
-  const diagPolyline = (a, b, c) => `<svg viewBox="0 0 320 150">
-    <polyline points="38,108 118,46 210,104 282,42" fill="none" stroke="#FF7B61" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="38" cy="108" r="5.5" fill="#4A3122"/><circle cx="118" cy="46" r="5.5" fill="#4A3122"/>
-    <circle cx="210" cy="104" r="5.5" fill="#4A3122"/><circle cx="282" cy="42" r="5.5" fill="#4A3122"/>
-    <text x="32" y="130" font-size="13" font-weight="900" fill="#4A3122">A</text>
-    <text x="114" y="34" font-size="13" font-weight="900" fill="#4A3122">B</text>
-    <text x="206" y="128" font-size="13" font-weight="900" fill="#4A3122">C</text>
-    <text x="278" y="30" font-size="13" font-weight="900" fill="#4A3122">D</text>
-    <text x="66" y="68" font-size="12.5" font-weight="800" fill="#226EC0">${a} cm</text>
-    <text x="164" y="66" font-size="12.5" font-weight="800" fill="#226EC0">${b} cm</text>
-    <text x="248" y="88" font-size="12.5" font-weight="800" fill="#226EC0">${c} cm</text>
-  </svg>`;
   const diagThermometer = (t) => {
     const y = v => 122 - 1.8 * v; // cùng một thang cho vạch chia và cột đỏ
     let ticks = '';
@@ -1181,25 +1169,35 @@
     <line x1="${isDiam ? 106 : 160}" y1="75" x2="214" y2="75" stroke="#FF6B3D" stroke-width="3.6"/>
     <text x="${isDiam ? 160 : 187}" y="66" text-anchor="middle" font-size="13" font-weight="900" fill="#C9531E">${isDiam ? `d = ${r * 2} cm` : `r = ${r} cm`}</text>
   </svg>`;
-  const diagTri = (a, h) => `<svg viewBox="0 0 320 148">
-    <polygon points="150,24 60,118 260,118" fill="#C4F0D7" stroke="#4A3122" stroke-width="2.6" stroke-linejoin="round"/>
-    <line x1="150" y1="24" x2="150" y2="118" stroke="#C43D3D" stroke-width="2.5" stroke-dasharray="5 4"/>
-    <text x="160" y="138" text-anchor="middle" font-size="13" font-weight="900" fill="#4A3122">đáy = ${a} cm</text>
-    <text x="158" y="80" font-size="12.5" font-weight="900" fill="#C43D3D">h = ${h} cm</text>
-  </svg>`;
-  const diagPara = (a, h) => `<svg viewBox="0 0 320 146">
-    <polygon points="94,30 256,30 226,114 64,114" fill="#E6DDFC" stroke="#4A3122" stroke-width="2.6" stroke-linejoin="round"/>
-    <line x1="94" y1="30" x2="94" y2="114" stroke="#C43D3D" stroke-width="2.4" stroke-dasharray="5 4"/>
-    <text x="148" y="134" text-anchor="middle" font-size="13" font-weight="900" fill="#4A3122">đáy = ${a} cm</text>
-    <text x="102" y="78" font-size="12.5" font-weight="900" fill="#C43D3D">h = ${h} cm</text>
-  </svg>`;
-  const diagTrap = (a, b, h) => `<svg viewBox="0 0 320 152">
-    <polygon points="110,36 210,36 264,116 56,116" fill="#FFE8C7" stroke="#4A3122" stroke-width="2.6" stroke-linejoin="round"/>
-    <line x1="110" y1="36" x2="110" y2="116" stroke="#C43D3D" stroke-width="2.4" stroke-dasharray="5 4"/>
-    <text x="160" y="26" text-anchor="middle" font-size="12.5" font-weight="900" fill="#4A3122">đáy nhỏ = ${a} cm</text>
-    <text x="160" y="138" text-anchor="middle" font-size="12.5" font-weight="900" fill="#4A3122">đáy lớn = ${b} cm</text>
-    <text x="118" y="82" font-size="12.5" font-weight="900" fill="#C43D3D">h = ${h} cm</text>
-  </svg>`;
+  /* ===== Hình vẽ đúng tỉ lệ số đo ===== */
+  const geoText = (x, y, t, col = '#4A3122', anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="13" font-weight="900" fill="${col}" stroke="#FFFDFB" stroke-width="4" paint-order="stroke">${t}</text>`;
+  const geoShape = (pts, fill) => `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${fill}" stroke="#4A3122" stroke-width="2.6" stroke-linejoin="round"/>`;
+  const geoHeight = (x, top, base, h) => `<path d="M${x} ${top}V${base}" stroke="#C43D3D" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M${x} ${base - 9}h9v9" fill="none" stroke="#C43D3D" stroke-width="1.6"/>${geoText(x + 6, (top + base) / 2 + 4, `h = ${h} cm`, '#C43D3D', 'start')}`;
+  const diagPolyline = (a, b, c) => {
+    const C = Math.cos(Math.PI * 2 / 9), S = Math.sin(Math.PI * 2 / 9);
+    const raw = [[0, 0], [a * C, -a * S]];
+    raw.push([raw[1][0] + b * C, raw[1][1] + b * S]);
+    raw.push([raw[2][0] + c * C, raw[2][1] - c * S]);
+    const xs = raw.map(p => p[0]), ys = raw.map(p => p[1]);
+    const w = Math.max(...xs), h = Math.max(...ys) - Math.min(...ys), k = Math.min(264 / w, 104 / h);
+    const P = raw.map(p => [160 + (p[0] - w / 2) * k, 34 + (p[1] - Math.min(...ys)) * k]);
+    let o = `<polyline points="${P.map(p => p.join(',')).join(' ')}" fill="none" stroke="#FF7B61" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    P.forEach((p, i) => { o += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#4A3122"/>` + geoText(p[0], p[1] + (i % 2 ? -12 : 21), 'ABCD'[i]); });
+    [a, b, c].forEach((v, i) => { o += geoText((P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2 + 4, `${v} cm`, '#226EC0'); });
+    return `<svg viewBox="0 0 320 168">${o}</svg>`;
+  };
+  const diagTri = (a, h) => {
+    const k = Math.min(250 / a, 108 / h), x = 160 - a * k / 2, base = 128, top = base - h * k, ax = x + a * k * 0.4;
+    return `<svg viewBox="0 0 320 156">${geoShape([[ax, top], [x, base], [x + a * k, base]], '#C4F0D7')}${geoHeight(ax, top, base, h)}${geoText(160, 148, `đáy = ${a} cm`)}</svg>`;
+  };
+  const diagPara = (a, h) => {
+    const off = h * 0.4, k = Math.min(260 / (a + off), 104 / h), x = 160 - (a + off) * k / 2, base = 124, top = base - h * k;
+    return `<svg viewBox="0 0 320 152">${geoShape([[x + off * k, top], [x + (off + a) * k, top], [x + a * k, base], [x, base]], '#E6DDFC')}${geoHeight(x + off * k, top, base, h)}${geoText(160, 144, `đáy = ${a} cm`)}</svg>`;
+  };
+  const diagTrap = (a, b, h) => {
+    const k = Math.min(260 / b, 96 / h), x = 160 - b * k / 2, base = 126, top = base - h * k, tx = 160 - a * k / 2;
+    return `<svg viewBox="0 0 320 154">${geoShape([[tx, top], [tx + a * k, top], [x + b * k, base], [x, base]], '#FFE8C7')}${geoHeight(tx, top, base, h)}${geoText(160, top - 8, `đáy nhỏ = ${a} cm`)}${geoText(160, 146, `đáy lớn = ${b} cm`)}</svg>`;
+  };
   const diagPieChart = (parts) => {
     const cx = 120, cy = 80, r = 56;
     const cols = ['#4A9EF5', '#FF7B61', '#35C27D', '#FFD147'];
